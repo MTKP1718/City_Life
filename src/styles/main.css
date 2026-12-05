@@ -1,0 +1,1000 @@
+:root {
+  --bg-dark: rgba(10, 14, 22, 0.78);
+  --bg-panel: rgba(15, 22, 34, 0.72);
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --accent: #38bdf8;
+  --accent-strong: #0ea5e9;
+  --health-color: #22c55e;
+  --stamina-color: #f59e0b;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --font-ui: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  background: #070b12;
+  color: var(--text-main);
+  font-family: var(--font-ui);
+}
+
+#game-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Overlays (Loading & Pause) */
+.overlay-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, rgba(18, 30, 48, 0.86), rgba(6, 10, 18, 0.96));
+  backdrop-filter: blur(10px);
+  z-index: 30;
+}
+
+.loading-card,
+.pause-card {
+  width: min(440px, 90vw);
+  padding: 36px 32px;
+  border-radius: 16px;
+  background: rgba(14, 20, 32, 0.9);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  text-align: center;
+}
+
+.brand-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  margin-bottom: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 999px;
+}
+
+.game-title {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+}
+
+.game-title span {
+  color: var(--accent);
+}
+
+.loading-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 22px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-strong), #7dd3fc);
+  transition: width 0.25s ease;
+}
+
+.primary-btn,
+.secondary-btn {
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 10px;
+  border: none;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.primary-btn {
+  color: #04101a;
+  background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.35);
+}
+
+.primary-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(14, 165, 233, 0.5);
+}
+
+.secondary-btn {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-subtle);
+}
+
+.secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* HUD Layout */
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-top-left {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+}
+
+.minimap-frame {
+  position: relative;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+#minimap-canvas {
+  display: block;
+  border-radius: 8px;
+  background: #0d1522;
+}
+
+.minimap-north {
+  position: absolute;
+  top: 13px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--accent);
+  background: rgba(10, 14, 22, 0.8);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.minimap-label {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.hud-top-right {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+
+.controls-panel {
+  width: 215px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(8px);
+}
+
+.panel-header {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.control-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 3px 0;
+}
+
+.control-row kbd,
+.pause-footer kbd {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Center HUD */
+.hud-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#crosshair {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
+}
+
+.pointer-hint {
+  position: absolute;
+  top: 22px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--text-main);
+  background: var(--bg-dark);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  backdrop-filter: blur(8px);
+}
+
+.interaction-prompt {
+  position: absolute;
+  bottom: 135px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: var(--bg-dark);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.key-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #04101a;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.toast-message {
+  position: absolute;
+  bottom: 190px;
+  max-width: min(460px, 85vw);
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: rgba(14, 24, 38, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  color: #e2e8f0;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+}
+
+/* Bottom Left Status */
+.hud-bottom-left {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+}
+
+.status-card {
+  width: 270px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.status-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.player-name {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.status-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.stat-bar-group {
+  margin-bottom: 9px;
+}
+
+.stat-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.stat-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.stat-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.1s linear;
+}
+
+.stat-fill.health {
+  background: linear-gradient(90deg, #16a34a, #4ade80);
+}
+
+.stat-fill.stamina {
+  background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+
+.coords-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fps-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: #4ade80;
+}
+
+/* Bottom Right Vehicle Speedometer */
+.hud-bottom-right {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+}
+
+.speed-card {
+  min-width: 268px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--bg-panel);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+}
+
+.vehicle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.vehicle-category {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--accent);
+}
+
+.vehicle-name {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: var(--text-main);
+  text-transform: uppercase;
+  text-align: right;
+}
+
+.speed-gear-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.gear-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 900;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #38bdf8;
+}
+
+.gear-badge.gear-reverse {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.gear-badge.gear-drive {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.45);
+}
+
+.gear-badge.gear-park {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.speed-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.vehicle-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.stat-bar-group.compact {
+  margin-bottom: 0;
+}
+
+.stat-fill.fuel {
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+
+.stat-fill.condition {
+  background: linear-gradient(90deg, #16a34a, #4ade80);
+}
+
+#speed-value {
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-unit {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.vehicle-hint {
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.vehicle-hint kbd {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-weight: 700;
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Pause Menu */
+.pause-card {
+  max-height: 92vh;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.pause-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 14px;
+}
+
+.pause-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tab-btn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: var(--accent);
+}
+
+.gfx-note {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  text-align: center;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.preset-btn {
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+}
+
+.preset-btn.active {
+  background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+  border-color: transparent;
+  color: #04101a;
+}
+
+.setting-select {
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: #0f172a;
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gfx-perf-stats {
+  margin-top: 2px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 11px;
+  font-weight: 600;
+  color: #86efac;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.pause-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.setting-row {
+  display: grid;
+  grid-template-columns: 1fr 120px 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-main);
+}
+
+.setting-row input[type='range'] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.setting-row span:last-child {
+  text-align: right;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.pause-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.pause-footer {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Mobile Touch Controls */
+.mobile-controls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.touch-camera-zone {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 56%;
+  height: 100%;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.mobile-pause-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font-weight: 800;
+  font-size: 15px;
+  pointer-events: auto;
+  touch-action: manipulation;
+  backdrop-filter: blur(8px);
+}
+
+.touch-joystick {
+  position: absolute;
+  left: max(20px, env(safe-area-inset-left));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  width: 122px;
+  height: 122px;
+  border-radius: 50%;
+  background: rgba(15, 22, 34, 0.56);
+  border: 2px solid rgba(255, 255, 255, 0.26);
+  pointer-events: auto;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+}
+
+.touch-knob {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.82);
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  transform: translate(0px, 0px);
+}
+
+.touch-actions {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.touch-actions-row {
+  display: flex;
+  gap: 10px;
+}
+
+.touch-btn {
+  min-width: 72px;
+  height: 54px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 22, 34, 0.76);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  pointer-events: auto;
+  touch-action: manipulation;
+  backdrop-filter: blur(6px);
+}
+
+.touch-btn.active {
+  background: rgba(245, 158, 11, 0.9);
+  border-color: #fde68a;
+  color: #0f172a;
+}
+
+.touch-btn.accent {
+  background: rgba(15, 22, 34, 0.72);
+  color: var(--text-muted);
+}
+
+.touch-btn.accent.ready {
+  background: rgba(14, 165, 233, 0.92);
+  border-color: #bae6fd;
+  color: #04101a;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+}
+
+/* Driving Mode HUD & Mobile Driving Pad */
+#hud.driving-mode #crosshair,
+#hud.driving-mode #stamina-group {
+  display: none !important;
+}
+
+.mobile-drive-controls {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#hud.touch-mode.driving-mode .touch-joystick,
+#hud.touch-mode.driving-mode .touch-actions {
+  display: none !important;
+}
+
+#hud.touch-mode.driving-mode .mobile-drive-controls {
+  display: block;
+}
+
+.drive-steer-pad {
+  position: absolute;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 10px;
+}
+
+.drive-steer-btn {
+  min-width: 82px;
+  height: 60px;
+}
+
+.drive-pedals-pad {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.drive-aux-row,
+.drive-main-row {
+  display: flex;
+  gap: 8px;
+}
+
+.drive-aux-btn {
+  min-width: 66px;
+  height: 44px;
+}
+
+.drive-gas-btn {
+  min-width: 78px;
+  height: 66px;
+  background: rgba(22, 163, 74, 0.85);
+  border-color: rgba(134, 239, 172, 0.7);
+}
+
+.drive-gas-btn.active {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.drive-rev-btn,
+.drive-brake-btn {
+  min-width: 66px;
+  height: 58px;
+  align-self: flex-end;
+}
+
+.drive-brake-btn {
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+#hud.touch-mode.driving-mode .hud-bottom-right {
+  top: 72px;
+  bottom: auto;
+  right: 16px;
+}
+
+#hud.touch-mode.driving-mode .vehicle-hint {
+  display: none;
+}
+
+#hud.touch-mode.driving-mode .speed-card {
+  min-width: 215px;
+  padding: 10px 12px;
+}
+
+/* Input-mode responsive HUD layout */
+#hud.touch-mode .hud-top-right,
+#hud.touch-mode .pointer-hint {
+  display: none !important;
+}
+
+#hud.touch-mode .minimap-frame {
+  transform: scale(0.76);
+  transform-origin: top left;
+}
+
+#hud.touch-mode .hud-bottom-left {
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+}
+
+#hud.touch-mode .status-card {
+  width: 210px;
+  padding: 10px 12px;
+}
+
+#hud.touch-mode .hud-bottom-right {
+  bottom: 152px;
+  right: 16px;
+}
+
+#hud.touch-mode .interaction-prompt {
+  bottom: 165px;
+}
+
+@media (max-width: 680px) {
+  .pointer-hint {
+    top: auto;
+    bottom: 175px;
+    font-size: 11px;
+    padding: 6px 12px;
+  }
+
+  #hud.touch-mode .hud-bottom-left {
+    top: 14px;
+    left: auto;
+    right: 74px;
+    bottom: auto;
+    transform: none;
+  }
+
+  #hud.touch-mode .status-card {
+    width: 155px;
+    padding: 8px 10px;
+  }
+
+  #hud.touch-mode .coords-row {
+    display: none;
+  }
+
+  .controls-panel {
+    width: 175px;
+    padding: 10px;
+  }
+
+  .minimap-frame {
+    transform: scale(0.72);
+    transform-origin: top left;
+  }
+
+  .status-card {
+    width: 210px;
+  }
+}
+
+@media (max-height: 560px) {
+  #hud.pc-mode.driving-mode .hud-top-right {
+    display: none;
+  }
+
+  .speed-card {
+    min-width: 225px;
+    padding: 10px 12px;
+  }
+
+  #speed-value {
+    font-size: 30px;
+  }
+
+  .minimap-frame {
+    transform: scale(0.76);
+    transform-origin: top left;
+  }
+}
+
+@media (max-height: 460px) {
+  .minimap-frame {
+    transform: scale(0.66);
+    transform-origin: top left;
+  }
+
+  .touch-joystick {
+    width: 106px;
+    height: 106px;
+  }
+
+  .touch-btn {
+    min-width: 64px;
+    height: 48px;
+  }
+}

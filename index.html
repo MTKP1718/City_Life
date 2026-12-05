@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>PROJECT CITY LIFE — Open World Prototype</title>
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <div id="game-container">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Loading Screen -->
+      <div id="loading-screen" class="overlay-screen">
+        <div class="loading-card">
+          <div class="brand-badge">OPEN WORLD PROTOTYPE</div>
+          <h1 class="game-title">PROJECT <span>CITY LIFE</span></h1>
+          <p class="loading-subtitle" id="loading-status">Initializing 3D urban district...</p>
+          <div class="progress-track">
+            <div class="progress-fill" id="loading-progress"></div>
+          </div>
+          <button id="start-btn" class="primary-btn hidden">ENTER CITY</button>
+        </div>
+      </div>
+
+      <!-- In-Game HUD -->
+      <div id="hud" class="hidden">
+        <!-- Top Left: District / Interior Zone & Minimap -->
+        <div class="hud-top-left">
+          <div class="minimap-frame">
+            <canvas id="minimap-canvas" width="170" height="170"></canvas>
+            <div class="minimap-north">N</div>
+            <div id="zone-label" class="minimap-label">OAKWOOD · MAPLE AVE</div>
+          </div>
+        </div>
+
+        <!-- Top Right: Controls Display -->
+        <div class="hud-top-right">
+          <div class="controls-panel">
+            <div class="panel-header">CONTROLS</div>
+            <div class="control-row"><span>Move / Drive</span><kbd>W A S D</kbd></div>
+            <div class="control-row"><span>Sprint</span><kbd>SHIFT</kbd></div>
+            <div class="control-row"><span>Jump / Brake</span><kbd>SPACE</kbd></div>
+            <div class="control-row"><span>Camera / Zoom</span><kbd>MOUSE / WHEEL</kbd></div>
+            <div class="control-row"><span>Drive / Interact</span><kbd>E</kbd></div>
+            <div class="control-row"><span>Horn</span><kbd>H</kbd></div>
+            <div class="control-row"><span>Pause</span><kbd>ESC</kbd></div>
+          </div>
+        </div>
+
+        <!-- Center Crosshair & Prompts -->
+        <div class="hud-center">
+          <div id="crosshair"></div>
+          <div id="pointer-hint" class="pointer-hint">Click viewport to lock mouse camera</div>
+          <div id="interaction-prompt" class="interaction-prompt hidden">
+            <span class="key-badge">E</span>
+            <span id="interaction-text">Interact</span>
+          </div>
+          <div id="toast-message" class="toast-message hidden"></div>
+        </div>
+
+        <!-- Bottom Left: Health, Stamina & Player Status -->
+        <div class="hud-bottom-left">
+          <div class="status-card">
+            <div class="status-top">
+              <span class="player-name">CITIZEN 01</span>
+              <span id="player-status-badge" class="status-badge">Idle</span>
+            </div>
+            <div class="stat-bar-group">
+              <div class="stat-label">
+                <span>HEALTH</span>
+                <span id="health-value">100</span>
+              </div>
+              <div class="stat-track">
+                <div id="health-fill" class="stat-fill health"></div>
+              </div>
+            </div>
+            <div id="stamina-group" class="stat-bar-group">
+              <div class="stat-label">
+                <span>STAMINA</span>
+                <span id="stamina-value">100</span>
+              </div>
+              <div class="stat-track">
+                <div id="stamina-fill" class="stat-fill stamina"></div>
+              </div>
+            </div>
+            <div class="coords-row">
+              <span id="player-coords">X: 0.0 · Y: 0.0 · Z: 0.0</span>
+              <span id="fps-badge" class="fps-badge">60 FPS · HIGH</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Right: Vehicle Speedometer & Telemetry -->
+        <div id="vehicle-hud" class="hud-bottom-right hidden">
+          <div class="speed-card">
+            <div class="vehicle-header">
+              <span id="vehicle-category" class="vehicle-category">SEDAN</span>
+              <span id="vehicle-name" class="vehicle-name">FAMILY BLUE SEDAN</span>
+            </div>
+            <div class="speed-gear-row">
+              <div id="gear-badge" class="gear-badge" title="Current Gear">P</div>
+              <div class="speed-readout">
+                <span id="speed-value">0</span>
+                <span class="speed-unit">KM/H</span>
+              </div>
+            </div>
+            <div class="vehicle-bars">
+              <div class="stat-bar-group compact">
+                <div class="stat-label">
+                  <span>FUEL</span>
+                  <span id="fuel-value">100%</span>
+                </div>
+                <div class="stat-track">
+                  <div id="fuel-fill" class="stat-fill fuel"></div>
+                </div>
+              </div>
+              <div class="stat-bar-group compact">
+                <div class="stat-label">
+                  <span>CONDITION</span>
+                  <span id="condition-value">100%</span>
+                </div>
+                <div class="stat-track">
+                  <div id="condition-fill" class="stat-fill condition"></div>
+                </div>
+              </div>
+            </div>
+            <div class="vehicle-hint">
+              <kbd>W/S</kbd> Gas/Rev · <kbd>A/D</kbd> Steer · <kbd>SPACE</kbd> Brake · <kbd>H</kbd> Horn · <kbd>E</kbd> Exit
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Touch Controls (auto-shown in touch mode) -->
+        <div id="mobile-controls" class="mobile-controls hidden">
+          <div id="touch-camera-zone" class="touch-camera-zone" aria-label="Camera look area"></div>
+          <button id="mobile-pause-btn" class="mobile-pause-btn" aria-label="Pause">II</button>
+
+          <!-- On-Foot Touch Controls -->
+          <div id="touch-joystick" class="touch-joystick" aria-label="Movement joystick">
+            <div id="touch-knob" class="touch-knob"></div>
+          </div>
+          <div class="touch-actions">
+            <button id="touch-interact-btn" class="touch-btn accent">USE</button>
+            <div class="touch-actions-row">
+              <button id="touch-sprint-btn" class="touch-btn">SPRINT</button>
+              <button id="touch-jump-btn" class="touch-btn">JUMP</button>
+            </div>
+          </div>
+
+          <!-- Driving Touch Controls -->
+          <div id="mobile-drive-controls" class="mobile-drive-controls">
+            <div class="drive-steer-pad">
+              <button id="drive-steer-left" class="touch-btn drive-steer-btn" aria-label="Steer Left">◀ LEFT</button>
+              <button id="drive-steer-right" class="touch-btn drive-steer-btn" aria-label="Steer Right">RIGHT ▶</button>
+            </div>
+            <div class="drive-pedals-pad">
+              <div class="drive-aux-row">
+                <button id="drive-horn-btn" class="touch-btn drive-aux-btn">HORN</button>
+                <button id="drive-exit-btn" class="touch-btn accent ready drive-aux-btn">EXIT</button>
+              </div>
+              <div class="drive-main-row">
+                <button id="drive-handbrake-btn" class="touch-btn drive-brake-btn">BRAKE</button>
+                <button id="drive-rev-btn" class="touch-btn drive-rev-btn">REV</button>
+                <button id="drive-gas-btn" class="touch-btn drive-gas-btn">GAS</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Menu -->
+      <div id="pause-menu" class="overlay-screen hidden">
+        <div class="pause-card">
+          <div class="brand-badge">PAUSED</div>
+          <h2 class="pause-title">PROJECT CITY LIFE</h2>
+
+          <div class="pause-tabs">
+            <button id="tab-gameplay-btn" class="tab-btn active">GAMEPLAY</button>
+            <button id="tab-graphics-btn" class="tab-btn">GRAPHICS</button>
+          </div>
+
+          <div id="panel-gameplay" class="pause-settings">
+            <label class="setting-row">
+              <span>Mouse Sensitivity</span>
+              <input type="range" id="sensitivity-slider" min="0.3" max="2.5" step="0.1" value="1.0" />
+              <span id="sensitivity-value">1.0x</span>
+            </label>
+            <label class="setting-row">
+              <span>Camera Distance</span>
+              <input type="range" id="distance-slider" min="3.5" max="12" step="0.5" value="6.5" />
+              <span id="distance-value">6.5m</span>
+            </label>
+          </div>
+
+          <div id="panel-graphics" class="pause-settings hidden">
+            <div id="gfx-recommended-note" class="gfx-note">Detected Device · Recommended: HIGH</div>
+            <div class="preset-row">
+              <button class="preset-btn" data-preset="low">LOW</button>
+              <button class="preset-btn" data-preset="medium">MEDIUM</button>
+              <button class="preset-btn" data-preset="high">HIGH</button>
+            </div>
+
+            <label class="setting-row">
+              <span>Render Resolution</span>
+              <input type="range" id="gfx-resolution" min="65" max="100" step="5" value="100" />
+              <span id="gfx-resolution-val">100%</span>
+            </label>
+
+            <label class="setting-row">
+              <span>Shadow Quality</span>
+              <select id="gfx-shadows" class="setting-select">
+                <option value="off">Off</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+              <span></span>
+            </label>
+
+            <label class="setting-row">
+              <span>Foliage Density</span>
+              <input type="range" id="gfx-foliage" min="25" max="100" step="5" value="100" />
+              <span id="gfx-foliage-val">100%</span>
+            </label>
+
+            <label class="setting-row">
+              <span>View Distance</span>
+              <input type="range" id="gfx-distance" min="120" max="400" step="20" value="380" />
+              <span id="gfx-distance-val">380m</span>
+            </label>
+
+            <label class="setting-row">
+              <span>Texture Quality</span>
+              <select id="gfx-textures" class="setting-select">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+              <span></span>
+            </label>
+
+            <label class="setting-row">
+              <span>Antialiasing</span>
+              <select id="gfx-aa" class="setting-select">
+                <option value="off">Off</option>
+                <option value="fxaa">FXAA</option>
+                <option value="auto">Auto (MSAA)</option>
+              </select>
+              <span></span>
+            </label>
+
+            <label class="setting-row">
+              <span>Object Detail (LOD)</span>
+              <select id="gfx-lod" class="setting-select">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+              <span></span>
+            </label>
+
+            <div id="gfx-perf-stats" class="gfx-perf-stats">FPS: 60 · Draws: 0 · Tris: 0k</div>
+          </div>
+
+          <div class="pause-actions">
+            <button id="resume-btn" class="primary-btn">RESUME GAME</button>
+            <button id="respawn-btn" class="secondary-btn">RESET PLAYER POSITION</button>
+          </div>
+          <p class="pause-footer">Press <kbd>ESC</kbd> or click Resume to return to the street.</p>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "project-city-life",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PROJECT CITY LIFE - 3D Modern City Open-World Action Game",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

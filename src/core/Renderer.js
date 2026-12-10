@@ -17,7 +17,7 @@ export class Renderer {
       window.matchMedia('(pointer: coarse)').matches ||
       ('ontouchstart' in window && navigator.maxTouchPoints > 0);
 
-    this.maxPixelRatio = this.isMobile ? 1.35 : 1.75;
+    this.maxPixelRatio = this.isMobile ? 1.2 : 1.45;
     this.renderScale = 1.0;
     this.antialiasingMode = 'auto';
 

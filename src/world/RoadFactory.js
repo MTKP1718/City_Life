@@ -203,11 +203,12 @@ export class RoadFactory {
    * - Birch Dr  (X = +38, width 8.6m)
    */
   buildSuburbanStreets() {
-    // Base asphalt plane covering road corridors and surrounding horizon
-    const roadGeo = new THREE.PlaneGeometry(260, 260);
+    // Base asphalt plane covering Oakwood streets up to the west riverbank (x = -130..68)
+    const roadGeo = new THREE.PlaneGeometry(198, 260);
     this._disposables.push(roadGeo);
     const roadMesh = new THREE.Mesh(roadGeo, this.materials.asphalt);
     roadMesh.rotation.x = -Math.PI / 2;
+    roadMesh.position.set(-31, 0, 0);
     roadMesh.receiveShadow = true;
     this.group.add(roadMesh);
 
@@ -215,7 +216,7 @@ export class RoadFactory {
     const xBands = [
       { min: -84, max: -42.3 },
       { min: -33.7, max: 33.7 },
-      { min: 42.3, max: 84 }
+      { min: 42.3, max: 68 }
     ];
     const zBands = [
       { min: -84, max: -56.5 },
@@ -334,13 +335,30 @@ export class RoadFactory {
     this.group.add(apron);
   }
 
+  /**
+   * Adds a brushed concrete front walkway apron connecting a house porch to the perimeter sidewalk.
+   */
+  addPorchWalkway(x, z, width, length, facingDir = 'south') {
+    if (length <= 0.1) return;
+    const blockH = 0.12;
+    const isVertical = facingDir === 'south' || facingDir === 'north';
+    const ww = isVertical ? width : length;
+    const wd = isVertical ? length : width;
+    const walkGeo = new THREE.BoxGeometry(ww, 0.018, wd);
+    this._disposables.push(walkGeo);
+    const walk = new THREE.Mesh(walkGeo, this.materials.sidewalk);
+    walk.position.set(x, blockH + 0.009, z);
+    walk.receiveShadow = true;
+    this.group.add(walk);
+  }
+
   _buildRoadMarkings() {
     const y = 0.012;
 
     // Subtle longitudinal tire wear tracks along quiet residential streets (matching reference)
     for (const roadZ of [-52, 0, 52]) {
       for (const offset of [-2.2, -0.9, 0.9, 2.2]) {
-        this._addStripe(0, roadZ + offset, 152, 0.42, y, this.materials.tireTrack);
+        this._addStripe(-5, roadZ + offset, 142, 0.42, y, this.materials.tireTrack);
       }
     }
     for (const roadX of [-38, 38]) {
@@ -349,11 +367,87 @@ export class RoadFactory {
       }
     }
 
-    // Subtle faded stop bars at cross-street intersections
+    // Subtle faded stop bars at cross-street intersections & traffic signal stop lines
+    const stopMat = this.materials.whitePaint;
     for (const ix of [-38, 38]) {
       for (const iz of [-52, 0, 52]) {
-        this._addStripe(ix - 2.1, iz + 5.6, 3.4, 0.22, y + 0.002, this.materials.whitePaint);
-        this._addStripe(ix + 2.1, iz - 5.6, 3.4, 0.22, y + 0.002, this.materials.whitePaint);
+        // Westbound / Eastbound stop lines before intersection zebra crossings (x = ix +- 8.6)
+        this._addStripe(ix - 8.4, iz + 2.2, 0.28, 3.6, y + 0.002, stopMat);
+        this._addStripe(ix + 8.4, iz - 2.2, 0.28, 3.6, y + 0.002, stopMat);
+        // Northbound / Southbound stop lines before intersection zebra crossings (z = iz +- 8.8)
+        this._addStripe(ix - 2.2, iz - 8.6, 3.6, 0.28, y + 0.002, stopMat);
+        this._addStripe(ix + 2.2, iz + 8.6, 3.6, 0.28, y + 0.002, stopMat);
+      }
+    }
+    // Mid-Maple crosswalk stop lines (before x = 16.5 crossing)
+    this._addStripe(14.0, 2.2, 0.26, 3.6, y + 0.002, stopMat);
+    this._addStripe(19.0, -2.2, 0.26, 3.6, y + 0.002, stopMat);
+
+    // Pedestrian zebra crossing markings at intersections and mid-Maple crossing
+    const zebraMat = new THREE.MeshStandardMaterial({
+      color: 0xf1f5f9,
+      roughness: 0.72,
+      transparent: true,
+      opacity: 0.94
+    });
+    const waitPadMat = new THREE.MeshStandardMaterial({
+      color: 0xd9a74a,
+      roughness: 0.85
+    });
+    this._disposables.push(zebraMat, waitPadMat);
+
+    // Crossings across Maple Ave, Cedar St, Willow Ln (at Elm St & Birch Dr)
+    for (const roadZ of [0, -52, 52]) {
+      for (const crossX of [-31.1, 31.1]) {
+        this._addCrosswalk(crossX, roadZ, false, 2.1, 8.2, y + 0.003, zebraMat);
+        // Tactile sidewalk pedestrian waiting aprons on both curbs
+        this._addStripe(crossX, roadZ - 5.1, 2.1, 1.1, 0.132, waitPadMat);
+        this._addStripe(crossX, roadZ + 5.1, 2.1, 1.1, 0.132, waitPadMat);
+      }
+    }
+    this._addCrosswalk(16.5, 0, false, 2.2, 8.2, y + 0.003, zebraMat);
+    this._addStripe(16.5, -5.1, 2.2, 1.1, 0.132, waitPadMat);
+    this._addStripe(16.5, 5.1, 2.2, 1.1, 0.132, waitPadMat);
+
+    // Crossings across Elm St & Birch Dr
+    for (const roadX of [-38, 38]) {
+      for (const crossZ of [-7.1, 7.1, -44.9, 44.9]) {
+        this._addCrosswalk(roadX, crossZ, true, 2.1, 7.8, y + 0.003, zebraMat);
+        this._addStripe(roadX - 5.0, crossZ, 1.1, 2.1, 0.132, waitPadMat);
+        this._addStripe(roadX + 5.0, crossZ, 1.1, 2.1, 0.132, waitPadMat);
+      }
+    }
+  }
+
+  /**
+   * Builds a recessed roadside parking bay clear of both moving road lanes and sidewalks.
+   */
+  addRoadsideParkingBay(x, z, side = 'north') {
+    const bayW = 5.8;
+    const bayD = 2.0;
+    const padGeo = new THREE.BoxGeometry(bayW, 0.04, bayD);
+    this._disposables.push(padGeo);
+    const pad = new THREE.Mesh(padGeo, this.materials.asphalt);
+    pad.position.set(x, 0.02, z);
+    pad.receiveShadow = true;
+    this.group.add(pad);
+
+    // Painted white bay outline lines (open on street side)
+    const borderZ = side === 'north' ? z - bayD * 0.48 : z + bayD * 0.48;
+    this._addStripe(x, borderZ, bayW, 0.1, 0.044, this.materials.whitePaint);
+    this._addStripe(x - bayW * 0.48, z, 0.1, bayD, 0.044, this.materials.whitePaint);
+    this._addStripe(x + bayW * 0.48, z, 0.1, bayD, 0.044, this.materials.whitePaint);
+  }
+
+  _addCrosswalk(cx, cz, alongX, width, length, y, mat) {
+    const barCount = 5;
+    const barSpacing = length / (barCount + 0.4);
+    for (let i = 0; i < barCount; i++) {
+      const offset = -length * 0.5 + (i + 0.7) * barSpacing;
+      if (alongX) {
+        this._addStripe(cx + offset, cz, 0.46, width, y, mat);
+      } else {
+        this._addStripe(cx, cz + offset, width, 0.46, y, mat);
       }
     }
   }

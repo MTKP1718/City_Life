@@ -7,7 +7,7 @@ export const GRAPHICS_PRESETS = {
     renderScale: 0.75,
     shadowQuality: 'low',
     foliageDensity: 0.35,
-    viewDistance: 140,
+    viewDistance: 200,
     textureQuality: 'low',
     antialiasing: 'off',
     lodLevel: 'low'
@@ -15,21 +15,21 @@ export const GRAPHICS_PRESETS = {
   medium: {
     id: 'medium',
     label: 'MEDIUM',
-    renderScale: 0.9,
+    renderScale: 0.85,
     shadowQuality: 'medium',
     foliageDensity: 0.7,
-    viewDistance: 240,
+    viewDistance: 320,
     textureQuality: 'medium',
-    antialiasing: 'fxaa',
+    antialiasing: 'auto',
     lodLevel: 'medium'
   },
   high: {
     id: 'high',
     label: 'HIGH',
-    renderScale: 1.0,
+    renderScale: 0.95,
     shadowQuality: 'high',
     foliageDensity: 1.0,
-    viewDistance: 380,
+    viewDistance: 460,
     textureQuality: 'high',
     antialiasing: 'auto',
     lodLevel: 'high'
@@ -100,7 +100,7 @@ export class GraphicsManager {
     if (cap.isMobile) {
       return cap.cores >= 6 && cap.memoryGB >= 4 ? 'medium' : 'low';
     }
-    if (cap.cores <= 4 || cap.memoryGB <= 4) {
+    if (cap.cores <= 4 || cap.memoryGB <= 4 || /intel.*(uhd|iris|hd graphics)/i.test(cap.gpuVendor)) {
       return 'medium';
     }
     return 'high';
@@ -156,13 +156,13 @@ export class GraphicsManager {
 
     // 2. View distance & atmospheric fog scaling
     if (this.camera) {
-      this.camera.far = s.viewDistance;
+      this.camera.far = s.viewDistance >= 560 ? Math.max(760, s.viewDistance) : Math.max(260, Math.round(s.viewDistance * 1.36));
       this.camera.updateProjectionMatrix();
     }
     if (this.scene && this.scene.fog && this.scene.fog.isFogExp2) {
-      // Scale fog smoothly with view distance so distant edge blends naturally
-      const t = THREE.MathUtils.clamp((s.viewDistance - 140) / (380 - 140), 0, 1);
-      this.scene.fog.density = THREE.MathUtils.lerp(0.0058, 0.003, t);
+      // Scale fog smoothly with view distance so distant horizon & ocean stay clear
+      const t = THREE.MathUtils.clamp((s.viewDistance - 200) / (560 - 200), 0, 1);
+      this.scene.fog.density = THREE.MathUtils.lerp(0.0036, 0.0014, t);
     }
 
     // 3. Texture quality (anisotropy & mipmap filtering across all scene textures)

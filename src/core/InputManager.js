@@ -33,13 +33,22 @@ export class InputManager {
       reverse: false,
       handbrake: false
     };
+    this.virtualCombat = {
+      attack: false,
+      aim: false
+    };
     this._cameraTouches = new Map();
     this._lastPinchDist = null;
     this._cameraZoneEl = null;
 
     this.isPointerLocked = false;
     this.isDragging = false;
+    this.leftMouseDown = false;
+    this.rightMouseDown = false;
+    this._downX = 0;
+    this._downY = 0;
     this.enabled = false;
+    this.inVehicleMode = false;
     this.onPointerUnlock = null;
 
     this._onKeyDown = this._onKeyDown.bind(this);
@@ -47,6 +56,7 @@ export class InputManager {
     this._onMouseMove = this._onMouseMove.bind(this);
     this._onMouseDown = this._onMouseDown.bind(this);
     this._onMouseUp = this._onMouseUp.bind(this);
+    this._onContextMenu = this._onContextMenu.bind(this);
     this._onWheel = this._onWheel.bind(this);
     this._onPointerLockChange = this._onPointerLockChange.bind(this);
     this._onBlur = this._onBlur.bind(this);
@@ -67,6 +77,7 @@ export class InputManager {
     window.addEventListener('wheel', this._onWheel, { passive: false });
     window.addEventListener('touchstart', this._onWindowTouchStart, { passive: true });
     this.canvas.addEventListener('mousedown', this._onMouseDown);
+    this.canvas.addEventListener('contextmenu', this._onContextMenu);
     document.addEventListener('pointerlockchange', this._onPointerLockChange);
   }
 
@@ -114,9 +125,13 @@ export class InputManager {
       this.virtualMoveY = 0;
       this.virtualSprint = false;
       this.resetVirtualDrive();
+      this.virtualCombat.attack = false;
+      this.virtualCombat.aim = false;
       this._cameraTouches.clear();
       this._lastPinchDist = null;
       this.isDragging = false;
+      this.leftMouseDown = false;
+      this.rightMouseDown = false;
       this.releasePointerLock();
     }
   }
@@ -142,6 +157,35 @@ export class InputManager {
     this.virtualDrive.gas = false;
     this.virtualDrive.reverse = false;
     this.virtualDrive.handbrake = false;
+  }
+
+  setVirtualAttack(active) {
+    const down = Boolean(active);
+    if (down && !this.virtualCombat.attack && this.enabled) {
+      this.justPressed.add('PrimaryAttack');
+    }
+    this.virtualCombat.attack = down;
+  }
+
+  setVirtualAim(active) {
+    this.virtualCombat.aim = Boolean(active);
+  }
+
+  setInVehicleMode(active) {
+    const next = Boolean(active);
+    if (next) {
+      this.virtualCombat.aim = false;
+    }
+    this.inVehicleMode = next;
+  }
+
+  toggleVirtualAim() {
+    if (this.inVehicleMode) {
+      this.virtualCombat.aim = false;
+      return false;
+    }
+    this.virtualCombat.aim = !this.virtualCombat.aim;
+    return this.virtualCombat.aim;
   }
 
   triggerAction(code) {
@@ -253,6 +297,29 @@ export class InputManager {
     );
   }
 
+  isHeliAscend() {
+    return (
+      this.enabled &&
+      (this.keys.has('Space') || this.virtualDrive.handbrake)
+    );
+  }
+
+  isHeliDescend() {
+    return (
+      this.enabled &&
+      (this.keys.has('ShiftLeft') ||
+        this.keys.has('ShiftRight') ||
+        this.keys.has('KeyC') ||
+        this.keys.has('ControlLeft') ||
+        this.keys.has('ControlRight') ||
+        this.virtualSprint)
+    );
+  }
+
+  consumeAutoLand() {
+    return this.consumeJustPressed('KeyL') || this.consumeJustPressed('AutoLand');
+  }
+
   consumeHorn() {
     return this.consumeJustPressed('KeyH');
   }
@@ -267,6 +334,64 @@ export class InputManager {
 
   consumePause() {
     return this.consumeJustPressed('Escape');
+  }
+
+  consumeJournal() {
+    return this.consumeJustPressed('KeyJ');
+  }
+
+  consumeDialogueNext() {
+    return this.consumeJustPressed('Enter');
+  }
+
+  consumePrimaryAttack() {
+    return this.consumeJustPressed('PrimaryAttack') || this.consumeJustPressed('KeyG');
+  }
+
+  isPrimaryAttackHeld() {
+    return (
+      this.enabled &&
+      (this.leftMouseDown || this.keys.has('KeyG') || this.virtualCombat.attack)
+    );
+  }
+
+  isAimOrBlockHeld() {
+    return this.enabled && (this.rightMouseDown || this.virtualCombat.aim);
+  }
+
+  consumeMeleeStrike() {
+    return this.consumeJustPressed('KeyF') || this.consumeJustPressed('MeleeStrike');
+  }
+
+  consumeReload() {
+    return this.consumeJustPressed('KeyR') || this.consumeJustPressed('Reload');
+  }
+
+  consumeDodge() {
+    return this.consumeJustPressed('Dodge');
+  }
+
+  consumeCycleWeapon() {
+    return this.consumeJustPressed('CycleWeapon');
+  }
+
+  consumeHolster() {
+    return this.consumeJustPressed('KeyQ');
+  }
+
+  consumeWeaponSlot() {
+    const slots = [
+      ['Digit1', 1],
+      ['Digit2', 2],
+      ['Digit3', 3],
+      ['Digit4', 4],
+      ['Digit0', 0],
+      ['Backquote', 0]
+    ];
+    for (const [code, slot] of slots) {
+      if (this.consumeJustPressed(code)) return slot;
+    }
+    return null;
   }
 
   isKeyDown(code) {
@@ -305,9 +430,11 @@ export class InputManager {
   _onKeyDown(event) {
     this._setInputMode('pc');
 
-    if (event.code === 'Escape') {
-      this.justPressed.add('Escape');
-      return;
+    if (event.code === 'Escape' || event.code === 'KeyJ' || event.code === 'Enter') {
+      if (!event.repeat) {
+        this.justPressed.add(event.code);
+      }
+      if (event.code === 'Escape' || event.code === 'KeyJ') return;
     }
 
     if (!this.enabled) return;
@@ -324,12 +451,21 @@ export class InputManager {
 
     if (!event.repeat) {
       this.justPressed.add(event.code);
+      if (event.code === 'KeyC' && !this.inVehicleMode) {
+        this.toggleVirtualAim();
+      }
     }
     this.keys.add(event.code);
   }
 
   _onKeyUp(event) {
     this.keys.delete(event.code);
+  }
+
+  _onContextMenu(event) {
+    if (this.enabled) {
+      event.preventDefault();
+    }
   }
 
   _onMouseDown(event) {
@@ -339,14 +475,25 @@ export class InputManager {
     if (!this.enabled) return;
     if (event.button === 0) {
       this.isDragging = true;
+      this.leftMouseDown = true;
+      this._downX = event.clientX;
+      this._downY = event.clientY;
+      this.justPressed.add('PrimaryAttack');
       if (!this.isPointerLocked) {
         this.requestPointerLock();
       }
+    } else if (event.button === 2) {
+      this.rightMouseDown = true;
     }
   }
 
-  _onMouseUp() {
-    this.isDragging = false;
+  _onMouseUp(event) {
+    if (event.button === 0) {
+      this.isDragging = false;
+      this.leftMouseDown = false;
+    } else if (event.button === 2) {
+      this.rightMouseDown = false;
+    }
   }
 
   _onMouseMove(event) {
@@ -437,10 +584,14 @@ export class InputManager {
   _onBlur() {
     this.keys.clear();
     this.isDragging = false;
+    this.leftMouseDown = false;
+    this.rightMouseDown = false;
     this._cameraTouches.clear();
     this._lastPinchDist = null;
     this.virtualMoveX = 0;
     this.virtualMoveY = 0;
+    this.virtualCombat.attack = false;
+    this.virtualCombat.aim = false;
     this.resetVirtualDrive();
   }
 
@@ -454,6 +605,7 @@ export class InputManager {
     window.removeEventListener('wheel', this._onWheel);
     window.removeEventListener('touchstart', this._onWindowTouchStart);
     this.canvas.removeEventListener('mousedown', this._onMouseDown);
+    this.canvas.removeEventListener('contextmenu', this._onContextMenu);
     document.removeEventListener('pointerlockchange', this._onPointerLockChange);
   }
 }

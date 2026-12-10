@@ -32,6 +32,7 @@ export class PropFactory {
 
     this._disposables.push(...Object.values(this.materials));
     this.poleNodes = [];
+    this.benches = [];
     this.group = new THREE.Group();
     this.scene.add(this.group);
   }
@@ -417,6 +418,71 @@ export class PropFactory {
       cz + hz,
       { tag: 'fence', steppable: false }
     );
+  }
+
+  /**
+   * Builds a suburban wood-slat & cast-iron bench facing +Z rotated by rotY,
+   * registering both its solid obstacle collider and seating slot for NPCs.
+   */
+  createParkBench(x, z, rotY = 0) {
+    const baseY = 0.12;
+    const benchGroup = new THREE.Group();
+    benchGroup.position.set(x, baseY, z);
+    benchGroup.rotation.y = rotY;
+
+    const legGeo = new THREE.BoxGeometry(0.08, 0.44, 0.52);
+    const seatGeo = new THREE.BoxGeometry(1.62, 0.06, 0.46);
+    const backGeo = new THREE.BoxGeometry(1.62, 0.42, 0.06);
+    const armGeo = new THREE.BoxGeometry(0.07, 0.05, 0.48);
+    this._disposables.push(legGeo, seatGeo, backGeo, armGeo);
+
+    for (const sx of [-0.72, 0.72]) {
+      const leg = new THREE.Mesh(legGeo, this.materials.darkMetal);
+      leg.position.set(sx, 0.22, 0);
+      leg.castShadow = true;
+      const arm = new THREE.Mesh(armGeo, this.materials.darkMetal);
+      arm.position.set(sx, 0.62, 0);
+      benchGroup.add(leg, arm);
+    }
+
+    const seat = new THREE.Mesh(seatGeo, this.materials.cedarWood);
+    seat.position.set(0, 0.45, 0.03);
+    seat.castShadow = true;
+    seat.receiveShadow = true;
+
+    const back = new THREE.Mesh(backGeo, this.materials.cedarWood);
+    back.position.set(0, 0.72, -0.2);
+    back.rotation.x = -0.14;
+    back.castShadow = true;
+
+    benchGroup.add(seat, back);
+    this.group.add(benchGroup);
+
+    const isSideways = Math.abs(Math.sin(rotY)) > 0.7;
+    const hx = isSideways ? 0.34 : 0.86;
+    const hz = isSideways ? 0.86 : 0.34;
+    this.collisionSystem.addBoxCollider(
+      x - hx,
+      baseY,
+      z - hz,
+      x + hx,
+      baseY + 0.95,
+      z + hz,
+      { tag: 'bench', steppable: false }
+    );
+
+    const forward = new THREE.Vector3(Math.sin(rotY), 0, Math.cos(rotY));
+    const seatPos = new THREE.Vector3(x, baseY, z).addScaledVector(forward, 0.06);
+    const approachPos = new THREE.Vector3(x, baseY + 0.02, z).addScaledVector(forward, 0.9);
+    this.benches.push({
+      x: seatPos.x,
+      z: seatPos.z,
+      seatY: baseY + 0.48,
+      facingYaw: rotY,
+      approachX: approachPos.x,
+      approachZ: approachPos.z,
+      occupiedBy: null
+    });
   }
 
   dispose() {

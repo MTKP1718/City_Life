@@ -330,7 +330,7 @@ export function buildRealisticCharacter() {
  * Generates a smooth lofted organic mesh from elliptical cross-section rings,
  * mapping U=0.5 to front (+Z) and U=0/1 to back (-Z) for intuitive clothing painting.
  */
-function createLoftedMesh(rings, radialSegs = 16) {
+export function createLoftedMesh(rings, radialSegs = 16) {
   const positions = [];
   const uvs = [];
   const indices = [];

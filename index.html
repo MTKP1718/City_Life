@@ -37,23 +37,51 @@
           </div>
         </div>
 
+        <!-- Top Center-Left: Mission Tracker & Wallet Progression -->
+        <div id="mission-hud" class="mission-hud">
+          <div class="mission-card-top">
+            <span id="mission-story-title" class="mission-story-title">A NEW LIFE IN OAKWOOD</span>
+            <button id="mission-journal-btn" class="mission-journal-btn" title="Open Mission Journal [J]">
+              MISSIONS <kbd>J</kbd>
+            </button>
+          </div>
+          <div id="mission-active-name" class="mission-active-name">MISSION AVAILABLE</div>
+          <div id="mission-obj-text" class="mission-obj-text">Talk to your neighbor at 104 Maple Ave</div>
+          <div class="mission-meta-row">
+            <span id="mission-progress-pill" class="mission-pill">0 / 8</span>
+            <span id="mission-dist-badge" class="mission-dist">--</span>
+            <span id="mission-wallet-badge" class="mission-wallet">$0 · LVL 1</span>
+          </div>
+        </div>
+
         <!-- Top Right: Controls Display -->
         <div class="hud-top-right">
           <div class="controls-panel">
             <div class="panel-header">CONTROLS</div>
             <div class="control-row"><span>Move / Drive</span><kbd>W A S D</kbd></div>
-            <div class="control-row"><span>Sprint</span><kbd>SHIFT</kbd></div>
-            <div class="control-row"><span>Jump / Brake</span><kbd>SPACE</kbd></div>
+            <div class="control-row"><span>Sprint / Descend</span><kbd>SHIFT / C</kbd></div>
+            <div class="control-row"><span>Jump / Brake / Up</span><kbd>SPACE</kbd></div>
+            <div class="control-row"><span>Auto-Land (Air)</span><kbd>L</kbd></div>
             <div class="control-row"><span>Camera / Zoom</span><kbd>MOUSE / WHEEL</kbd></div>
             <div class="control-row"><span>Drive / Interact</span><kbd>E</kbd></div>
+            <div class="control-row"><span>Fire / Attack</span><kbd>G / LMB</kbd></div>
+            <div class="control-row"><span>Aim / Block</span><kbd>RMB / C</kbd></div>
+            <div class="control-row"><span>Melee / Kick</span><kbd>F</kbd></div>
+            <div class="control-row"><span>Reload</span><kbd>R</kbd></div>
+            <div class="control-row"><span>Weapons</span><kbd>1-4 / Q</kbd></div>
+            <div class="control-row"><span>Missions</span><kbd>J</kbd></div>
             <div class="control-row"><span>Horn</span><kbd>H</kbd></div>
             <div class="control-row"><span>Pause</span><kbd>ESC</kbd></div>
           </div>
         </div>
 
-        <!-- Center Crosshair & Prompts -->
+        <!-- Damage Vignette & Center Crosshair & Prompts -->
+        <div id="damage-vignette" class="damage-vignette"></div>
         <div class="hud-center">
-          <div id="crosshair"></div>
+          <div id="crosshair">
+            <span id="combat-hitmarker" class="combat-hitmarker"></span>
+          </div>
+          <div id="defeat-banner" class="defeat-banner hidden">KNOCKED OUT · RESPAWNING...</div>
           <div id="pointer-hint" class="pointer-hint">Click viewport to lock mouse camera</div>
           <div id="interaction-prompt" class="interaction-prompt hidden">
             <span class="key-badge">E</span>
@@ -69,6 +97,7 @@
               <span class="player-name">CITIZEN 01</span>
               <span id="player-status-badge" class="status-badge">Idle</span>
             </div>
+            <div id="clock-badge" class="clock-badge">08:30 AM · MORNING</div>
             <div class="stat-bar-group">
               <div class="stat-label">
                 <span>HEALTH</span>
@@ -90,6 +119,37 @@
             <div class="coords-row">
               <span id="player-coords">X: 0.0 · Y: 0.0 · Z: 0.0</span>
               <span id="fps-badge" class="fps-badge">60 FPS · HIGH</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Right: Combat / Weapon HUD (shown when armed, aiming, or in combat) -->
+        <div id="combat-hud" class="hud-bottom-right combat-hud hidden">
+          <div class="combat-card">
+            <div class="vehicle-header">
+              <span id="weapon-category" class="vehicle-category">MELEE</span>
+              <span id="combat-state-badge" class="combat-state-pill">READY</span>
+            </div>
+            <div class="combat-weapon-row">
+              <span id="weapon-name" class="combat-weapon-name">Shock Baton</span>
+              <div id="ammo-readout" class="ammo-readout hidden">
+                <span id="ammo-clip">12</span><span class="ammo-sep">/</span><span id="ammo-reserve">48</span>
+              </div>
+            </div>
+            <div id="reload-bar-group" class="stat-bar-group compact hidden">
+              <div class="stat-label">
+                <span>RELOADING</span>
+                <span id="reload-pct">0%</span>
+              </div>
+              <div class="stat-track">
+                <div id="reload-fill" class="stat-fill reload"></div>
+              </div>
+            </div>
+            <div id="weapon-slots" class="weapon-slots">
+              <span class="weapon-slot-pill" data-slot="1">1:BATON</span>
+              <span class="weapon-slot-pill" data-slot="2">2:PISTOL</span>
+              <span class="weapon-slot-pill" data-slot="3">3:CARBINE</span>
+              <span class="weapon-slot-pill" data-slot="4">4:EMITTER</span>
             </div>
           </div>
         </div>
@@ -144,8 +204,17 @@
             <div id="touch-knob" class="touch-knob"></div>
           </div>
           <div class="touch-actions">
-            <button id="touch-interact-btn" class="touch-btn accent">USE</button>
+            <div class="touch-combat-row">
+              <button id="touch-weapon-btn" class="touch-btn combat-sm">WPN</button>
+              <button id="touch-reload-btn" class="touch-btn combat-sm hidden">RLD</button>
+              <button id="touch-dodge-btn" class="touch-btn combat-sm">DODGE</button>
+            </div>
+            <div class="touch-combat-row">
+              <button id="touch-aim-btn" class="touch-btn combat-main">AIM</button>
+              <button id="touch-attack-btn" class="touch-btn combat-atk">ATK</button>
+            </div>
             <div class="touch-actions-row">
+              <button id="touch-interact-btn" class="touch-btn accent">USE</button>
               <button id="touch-sprint-btn" class="touch-btn">SPRINT</button>
               <button id="touch-jump-btn" class="touch-btn">JUMP</button>
             </div>
@@ -229,8 +298,8 @@
 
             <label class="setting-row">
               <span>View Distance</span>
-              <input type="range" id="gfx-distance" min="120" max="400" step="20" value="380" />
-              <span id="gfx-distance-val">380m</span>
+              <input type="range" id="gfx-distance" min="160" max="640" step="20" value="560" />
+              <span id="gfx-distance-val">560m</span>
             </label>
 
             <label class="setting-row">
@@ -271,6 +340,59 @@
             <button id="respawn-btn" class="secondary-btn">RESET PLAYER POSITION</button>
           </div>
           <p class="pause-footer">Press <kbd>ESC</kbd> or click Resume to return to the street.</p>
+        </div>
+      </div>
+
+      <!-- Interactive NPC Dialogue Overlay -->
+      <div id="dialogue-overlay" class="dialogue-overlay hidden">
+        <div class="dialogue-card">
+          <div class="dialogue-header">
+            <div id="dlg-portrait" class="dlg-portrait" aria-hidden="true">
+              <div id="dlg-portrait-hair" class="portrait-hair"></div>
+              <div id="dlg-portrait-face" class="portrait-face"></div>
+              <div id="dlg-portrait-shirt" class="portrait-shirt"></div>
+            </div>
+            <div class="dialogue-speaker-meta">
+              <div id="dlg-speaker" class="dlg-speaker">Neighbor</div>
+              <div id="dlg-role" class="dlg-role">OAKWOOD</div>
+            </div>
+            <span id="dlg-counter" class="dlg-counter">1 / 2</span>
+          </div>
+          <p id="dlg-text" class="dlg-text">Welcome to Oakwood Suburbs!</p>
+          <div class="dialogue-actions">
+            <button id="dlg-decline-btn" class="secondary-btn hidden">DECLINE</button>
+            <button id="dlg-accept-btn" class="primary-btn hidden">ACCEPT MISSION</button>
+            <button id="dlg-continue-btn" class="primary-btn">CONTINUE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mission Journal Overlay -->
+      <div id="journal-overlay" class="overlay-screen hidden">
+        <div class="journal-card">
+          <div class="journal-header">
+            <div>
+              <div class="brand-badge">STORYLINE · A NEW LIFE IN OAKWOOD</div>
+              <h2 class="journal-title">MISSION JOURNAL</h2>
+            </div>
+            <button id="journal-close-btn" class="journal-close-btn" aria-label="Close Journal">✕</button>
+          </div>
+
+          <div class="progression-strip">
+            <span id="prog-level">LVL 1</span>
+            <span id="prog-xp">0 / 250 XP</span>
+            <span id="prog-money">$0</span>
+            <span id="prog-completed">0 / 8 Done</span>
+          </div>
+          <div id="prog-items-row" class="prog-items-row">Items: None yet</div>
+
+          <div class="journal-tabs">
+            <button id="jtab-active" class="tab-btn active" data-jtab="active">ACTIVE</button>
+            <button id="jtab-available" class="tab-btn" data-jtab="available">AVAILABLE</button>
+            <button id="jtab-completed" class="tab-btn" data-jtab="completed">COMPLETED</button>
+          </div>
+
+          <div id="journal-list" class="journal-list"></div>
         </div>
       </div>
     </div>
